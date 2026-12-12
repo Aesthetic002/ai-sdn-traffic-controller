@@ -1,6 +1,6 @@
 # AI-Driven SDN for IoT — Project Overview
 
-An end-to-end software-defined network controller that uses a **Dueling LSTM-DQN** reinforcement-learning agent to route IoT traffic across a virtual 5-switch Mininet topology, all running on a single Manjaro laptop.
+An end-to-end software-defined network controller that uses a **Dueling LSTM-DQN** reinforcement-learning agent to route IoT traffic across a virtual 7-switch, 16-host Mininet topology, all running on a single Manjaro laptop.
 
 **Tech stack:** Python · Ryu · OpenFlow · Mininet · Open vSwitch · PyTorch · Flask · D3.js
 
@@ -8,7 +8,7 @@ An end-to-end software-defined network controller that uses a **Dueling LSTM-DQN
 
 ## What It Does
 
-The system simulates an IoT network with sensors, cameras, and emergency devices on two access clusters (Cluster A and Cluster B). A Ryu SDN controller intercepts every new flow, asks the DQN agent which path to assign it, and installs OpenFlow rules across the switches. Every 2 seconds the agent observes a 20-feature state vector, computes a shaped reward, stores the experience in a replay buffer, and performs a Double-DQN gradient step. Weights and the replay buffer persist across runs so the agent improves over time.
+The system simulates an IoT network with sensors, cameras, and emergency devices on three access clusters (Cluster A, B and C). A Ryu SDN controller intercepts every new flow, asks the DQN agent which path to assign it, and installs OpenFlow rules across the switches. Every 2 seconds the agent observes a 20-feature state vector, computes a shaped reward, stores the experience in a replay buffer, and performs a Double-DQN gradient step. Weights and the replay buffer persist across runs so the agent improves over time.
 
 ---
 
@@ -98,7 +98,7 @@ ai-sdn-traffic-controller/
 ├── scripts/
 │   └── patch_ryu.py            # Patches Ryu for Python 3.10+ compat
 ├── mininet/
-│   └── iot_topology.py         # Virtual 5-switch, 10-host topology
+│   └── iot_topology.py         # Virtual 7-switch, 16-host topology
 ├── collector/
 │   └── stats_collector.py      # OvS poller → 20-feature state vector
 ├── agent/
@@ -133,7 +133,7 @@ ai-sdn-traffic-controller/
 |-----------|------|---------|
 | Orchestrator | `train.py` | Starts all services in order |
 | Constants | `constants.py` | Single source of truth for all values |
-| Topology | `mininet/iot_topology.py` | 5-switch virtual network |
+| Topology | `mininet/iot_topology.py` | 7-switch virtual network |
 | Stats Collector | `collector/stats_collector.py` | Polls OvS → 20 features |
 | DQN Agent | `agent/dqn_agent.py` | Neural net + replay buffer |
 | Ryu Controller | `controller/ryu_controller.py` | OpenFlow events + training loop |
