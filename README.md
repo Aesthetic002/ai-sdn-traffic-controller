@@ -2,11 +2,25 @@
 
 An end-to-end software-defined network controller that uses a **Dueling LSTM-DQN** reinforcement-learning agent to route IoT traffic across a virtual 5-switch Mininet topology, all running on a single Manjaro laptop.
 
+**Tech stack:** Python · Ryu · OpenFlow · Mininet · Open vSwitch · PyTorch · Flask · D3.js
+
 ---
 
 ## What It Does
 
 The system simulates an IoT network with sensors, cameras, and emergency devices on two access clusters (Cluster A and Cluster B). A Ryu SDN controller intercepts every new flow, asks the DQN agent which path to assign it, and installs OpenFlow rules across the switches. Every 2 seconds the agent observes a 20-feature state vector, computes a shaped reward, stores the experience in a replay buffer, and performs a Double-DQN gradient step. Weights and the replay buffer persist across runs so the agent improves over time.
+
+---
+
+## Results
+
+Measured in Mininet emulation, with all five baselines evaluated side by side in shadow mode:
+
+- **Beat all five baseline routing policies on cumulative reward:** +12.2% vs least-utilised, +30% vs ECMP-hash, +40% vs round-robin, +51% vs shortest-path, and +65% vs random.
+- **Emergency traffic protected:** shortest-path routing dropped ~12% of emergency flows; the DQN kept emergency drops near 0%.
+- **Fast enough for live routing:** ~0.5 ms inference per routing decision, negligible next to the 2-second polling interval.
+
+Full write-up: [IEEE paper](docs/Final%20Submitted%20docs/4th_sem_EL_IEEE.pdf) · [project report](docs/Final%20Submitted%20docs/4th%20Sem%20EL%20report.pdf)
 
 ---
 
@@ -32,7 +46,7 @@ pip install -r requirements.txt
 python3 scripts/patch_ryu.py
 ```
 
-See [[Environment_Setup]] for the full installation guide including known errors.
+See [Environment Setup](docs/phase%203%20-%20Implementation/Environment_Setup.md) for the full installation guide including known errors.
 
 ### Run a training session
 
@@ -76,7 +90,7 @@ sudo .venv/bin/python3 train.py --phase-secs 60 --routing-mode baseline --baseli
 ## Project Layout
 
 ```
-EL2k26/
+ai-sdn-traffic-controller/
 ├── train.py                    # Single entry point — starts everything
 ├── constants.py                # Shared constants (IPs, ports, hyperparams)
 ├── requirements.txt
@@ -145,11 +159,11 @@ These files are created during a run and persist across runs:
 
 ## Further Reading
 
-- [[How_To_Run]] — Detailed run guide with all commands
-- [[Architecture]] — Full system architecture diagram
-- [[Modules_Reference]] — Every Python file explained
-- [[State_And_Reward]] — The 20 state features and reward shaping
-- [[Training_And_Persistence]] — How training accumulates over runs
-- [[API_And_Dashboard]] — REST API reference + dashboard panel guide
-- [[Troubleshooting]] — Known errors and their fixes
-- [[Environment_Setup]] — Full installation log
+- [How To Run](docs/phase%203%20-%20Implementation/How_To_Run.md) — Detailed run guide with all commands
+- [Architecture](docs/phase%203%20-%20Implementation/Architecture.md) — Full system architecture diagram
+- [Modules Reference](docs/phase%203%20-%20Implementation/Modules_Reference.md) — Every Python file explained
+- [State and Reward](docs/phase%203%20-%20Implementation/State_And_Reward.md) — The 20 state features and reward shaping
+- [Training and Persistence](docs/phase%203%20-%20Implementation/Training_And_Persistence.md) — How training accumulates over runs
+- [API and Dashboard](docs/phase%203%20-%20Implementation/API_And_Dashboard.md) — REST API reference + dashboard panel guide
+- [Troubleshooting](docs/phase%203%20-%20Implementation/Troubleshooting.md) — Known errors and their fixes
+- [Environment Setup](docs/phase%203%20-%20Implementation/Environment_Setup.md) — Full installation log
